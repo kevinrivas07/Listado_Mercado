@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi hogar | Lista de compras</title>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <!-- Favicon -->
+<link rel="icon" type="image/png" href="/assests/carrito.png">
+<link href="assets/favicon.ico" rel="icon">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🛒</div>
+        <div>
+          <p class="eyebrow">ORGANIZADOR DEL HOGAR</p>
+          <h1>Mi lista de compras</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncBadge" class="sync-badge connecting">☁️ Conectando...</span>
+        <button id="clearAllBtn" class="button button-ghost">
+          Vaciar lista
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <p class="eyebrow light">TODO LO QUE TU CASA NECESITA</p>
+          <h2>Compra con orden.<br>
+            <span>Gasta con intención.</span>
+          </h2>
+          <p class="welcome-copy">
+            Organiza tus productos, controla tu presupuesto,
+            guarda tu historial de mercado y reutiliza quincenas anteriores.
+          </p>
+        </div>
+        <div class="welcome-emoji">🏡</div>
+      </section>
+
+      <nav class="view-tabs" aria-label="Secciones principales">
+        <button id="tabCurrentBtn" class="tab-btn active" type="button" data-tab="current">
+          🛒 Lista actual <span id="tabCurrentCount" class="tab-pill">0</span>
+        </button>
+        <button id="tabHistoryBtn" class="tab-btn" type="button" data-tab="history">
+          📜 Historial de mercados <span id="tabHistoryCount" class="tab-pill">0</span>
+        </button>
+      </nav>
+
+      <div id="currentView" class="view-section">
+        <section class="stats stats-4">
+          <article class="stat-card">
+            <span class="stat-icon blue">🧺</span>
+            <div>
+              <p>Productos en lista</p>
+              <strong id="totalItems">0</strong>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon green">✅</span>
+            <div>
+              <p>Ya comprados</p>
+              <strong id="boughtItems">0</strong>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon teal">💳</span>
+            <div>
+              <p>Gastado (comprados)</p>
+              <strong id="boughtTotal">$0</strong>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon orange">💰</span>
+            <div>
+              <p>Presupuesto total</p>
+              <strong id="estimatedTotal">$0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+        <aside class="panel add-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">NUEVO PRODUCTO</p>
+              <h2>Agregar a la lista</h2>
+            </div>
+            <span class="heading-icon">＋</span>
+          </div>
+
+          <form id="productForm">
+            <label for="productName">Nombre del producto</label>
+            <input id="productName" type="text"
+              placeholder="Ej. Detergente para ropa"
+              maxlength="80" required>
+
+            <div class="form-row">
+              <div>
+                <label for="productCategory">Categoría</label>
+                <select id="productCategory">
+                  <option>Mercado y despensa</option>
+                  <option>Frutas y verduras</option>
+                  <option>Carnes, pollo y pescado</option>
+                  <option>Lácteos y huevos</option>
+                  <option>Panadería y cereales</option>
+                  <option>Bebidas</option>
+                  <option>Aseo del hogar</option>
+                  <option>Cuidado personal</option>
+                  <option>Ropa y lavandería</option>
+                  <option>Botiquín y salud</option>
+                  <option>Cocina y utensilios</option>
+                  <option>Mascotas</option>
+                  <option>Mantenimiento y herramientas</option>
+                  <option>Papelería y otros</option>
+                </select>
+              </div>
+              <div>
+                <label for="productQuantity">Cantidad</label>
+                <input id="productQuantity" type="number"
+                  min="1" value="1" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label for="productPrice">Precio por unidad (COP)</label>
+                <input id="productPrice" type="text" inputmode="numeric"
+                  placeholder="Ej. 8.500">
+              </div>
+              <div>
+                <label for="productPriority">Prioridad</label>
+                <select id="productPriority">
+                  <option value="Normal">Normal</option>
+                  <option value="Urgente">Urgente</option>
+                  <option value="Baja">Baja</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="date-row">
+              <label for="purchaseDate">Fecha estimada de compra</label>
+              <input id="purchaseDate" type="date">
+            </div>
+
+            <label for="productNotes">Nota (opcional)</label>
+            <input id="productNotes" type="text"
+              placeholder="Marca, tamaño, detalle...">
+
+            <button class="button button-primary add-button"
+              type="submit">＋ Agregar producto</button>
+          </form>
+
+          <div class="tip">
+            <span>💡</span>
+            <p><strong>Consejo:</strong> agrega un precio aproximado
+              para controlar tu presupuesto.</p>
+          </div>
+        </aside>
+
+        <section class="panel list-panel">
+          <div class="list-heading">
+            <div>
+              <p class="eyebrow">TU MERCADO</p>
+              <h2>Lista de productos
+                <span id="visibleCount" class="count-pill">0</span>
+              </h2>
+            </div>
+            <div class="progress-wrap">
+              <span id="progressLabel">0% completado</span>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tools">
+            <div class="search-wrap">
+              <span>⌕</span>
+              <input id="searchInput" type="search"
+                placeholder="Buscar producto...">
+            </div>
+            <select id="statusFilter">
+              <option value="all">Todos los estados</option>
+              <option value="pending">Pendientes</option>
+              <option value="bought">Comprados</option>
+            </select>
+          </div>
+
+          <div class="category-chips" id="categoryChips">
+            <button class="chip active" data-category="all">
+              Todos
+            </button>
+          </div>
+
+          <div id="finishTripBanner" class="finish-trip-banner" hidden>
+            <div>
+              <strong>🛒 ¿Ya terminaste de mercar?</strong>
+              <p id="finishTripText">Llevas 0 producto(s) comprado(s) por $0.</p>
+            </div>
+            <button id="bannerArchiveBtn" class="button button-success" type="button">
+              💾 Guardar en historial
+            </button>
+          </div>
+
+          <div id="productList" class="product-list"></div>
+
+          <div id="emptyState" class="empty-state">
+            <div>🧾</div>
+            <h3>Tu lista está esperando</h3>
+            <p>Agrega tu primer producto y empieza a organizar
+              las compras de casa.</p>
+          </div>
+
+          <div class="list-footer">
+            <span id="pendingSummary">No hay productos pendientes</span>
+            <div class="footer-buttons">
+              <button id="archiveMarketBtn" class="button button-success" type="button">
+                📦 Cerrar quincena / Guardar historial
+              </button>
+              <button id="exportBtn" class="button button-outline" type="button">
+                ↧ Exportar lista
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+      </div>
+
+      <!-- Vista de Historial de Mercados -->
+      <div id="historyView" class="view-section" hidden>
+        <section class="stats stats-3">
+          <article class="stat-card">
+            <span class="stat-icon orange">💸</span>
+            <div>
+              <p>Total gastado en historial</p>
+              <strong id="historyTotalSpent">$0</strong>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon blue">🗓️</span>
+            <div>
+              <p>Mercados / quincenas</p>
+              <strong id="historyCount">0</strong>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon green">📊</span>
+            <div>
+              <p>Promedio por mercado</p>
+              <strong id="historyAverageSpent">$0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="list-heading">
+            <div>
+              <p class="eyebrow">TUS COMPRAS ANTERIORES</p>
+              <h2>Historial de mercados
+                <span id="historyVisibleCount" class="count-pill">0</span>
+              </h2>
+            </div>
+            <div class="search-wrap history-search-wrap">
+              <span>⌕</span>
+              <input id="historySearchInput" type="search"
+                placeholder="Buscar quincena o producto comprado...">
+            </div>
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+
+          <div id="historyEmptyState" class="empty-state">
+            <div>📜</div>
+            <h3>Aún no tienes mercados guardados</h3>
+            <p>Cuando marques productos como comprados en tu lista actual, pulsa
+              <strong>"Guardar en historial"</strong> para llevar el control de tu gasto y poder reutilizar tus quincenas.</p>
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        Hecho para organizar tu hogar <span>♥</span>
+        Sincronizado en tiempo real con Firebase Cloud Firestore ☁️
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal de Edición de Producto -->
+  <div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">MODIFICAR</p>
+          <h2 id="editModalTitle">Editar producto</h2>
+        </div>
+        <button id="closeEditModalBtn" class="modal-close-btn" type="button" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <form id="editProductForm">
+        <input type="hidden" id="editProductId">
+
+        <label for="editProductName">Nombre del producto</label>
+        <input id="editProductName" type="text" maxlength="80" required>
+
+        <div class="form-row">
+          <div>
+            <label for="editProductCategory">Categoría</label>
+            <select id="editProductCategory">
+              <option>Mercado y despensa</option>
+              <option>Frutas y verduras</option>
+              <option>Carnes, pollo y pescado</option>
+              <option>Lácteos y huevos</option>
+              <option>Panadería y cereales</option>
+              <option>Bebidas</option>
+              <option>Aseo del hogar</option>
+              <option>Cuidado personal</option>
+              <option>Ropa y lavandería</option>
+              <option>Botiquín y salud</option>
+              <option>Cocina y utensilios</option>
+              <option>Mascotas</option>
+              <option>Mantenimiento y herramientas</option>
+              <option>Papelería y otros</option>
+            </select>
+          </div>
+          <div>
+            <label for="editProductQuantity">Cantidad</label>
+            <input id="editProductQuantity" type="number" min="1" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="editProductPrice">Precio por unidad (COP)</label>
+            <input id="editProductPrice" type="text" inputmode="numeric" placeholder="Ej. 8.500">
+          </div>
+          <div>
+            <label for="editProductPriority">Prioridad</label>
+            <select id="editProductPriority">
+              <option value="Normal">Normal</option>
+              <option value="Urgente">Urgente</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="date-row">
+          <label for="editPurchaseDate">Fecha estimada de compra</label>
+          <input id="editPurchaseDate" type="date">
+        </div>
+
+        <label for="editProductNotes">Nota (opcional)</label>
+        <input id="editProductNotes" type="text" placeholder="Marca, tamaño, detalle...">
+
+        <div class="modal-actions">
+          <button type="button" id="cancelEditModalBtn" class="button button-ghost">Cancelar</button>
+          <button type="submit" id="saveEditBtn" class="button button-primary">💾 Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Guardar Mercado en Historial -->
+  <div id="archiveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="modal-backdrop" data-close-modal="archiveModal"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">CERRAR MERCADO</p>
+          <h2 id="archiveModalTitle">Guardar en historial</h2>
+        </div>
+        <button id="closeArchiveModalBtn" class="modal-close-btn" type="button" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <form id="archiveForm">
+        <label for="archiveTitle">Nombre de la quincena o mercado</label>
+        <input id="archiveTitle" type="text" maxlength="80" placeholder="Ej. 2ª Quincena Diciembre 2026" required>
+
+        <div class="date-row">
+          <label for="archiveDate">Fecha del mercado</label>
+          <input id="archiveDate" type="date" required>
+        </div>
+
+        <label class="section-label">¿Qué productos quieres guardar?</label>
+        <div class="radio-group" id="archiveScopeGroup">
+          <label class="radio-card">
+            <input type="radio" name="archiveScope" value="bought" checked>
+            <span>Solo los comprados (<strong id="archiveBoughtCount">0</strong>)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="archiveScope" value="all">
+            <span>Toda la lista actual (<strong id="archiveAllCount">0</strong>)</span>
+          </label>
+        </div>
+
+        <div class="archive-summary-box">
+          <div>
+            <span>Productos a registrar</span>
+            <strong id="archiveSummaryCount">0</strong>
+          </div>
+          <div>
+            <span>Total gastado</span>
+            <strong id="archiveSummaryTotal" class="money-highlight">$0</strong>
+          </div>
+        </div>
+
+        <label class="section-label">¿Qué hacemos después con tu lista actual?</label>
+        <div class="radio-group vertical">
+          <label class="radio-card">
+            <input type="radio" name="afterArchiveAction" value="remove" checked>
+            <span>🧹 Quitar de la lista actual los productos guardados (recomendado)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="afterArchiveAction" value="reset">
+            <span>🔄 Dejarlos en la lista como "Pendientes" para la próxima quincena</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="afterArchiveAction" value="keep">
+            <span>📋 Dejar la lista actual sin cambios</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelArchiveModalBtn" class="button button-ghost">Cancelar</button>
+          <button type="submit" id="confirmArchiveBtn" class="button button-success">💾 Guardar en historial</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Pasar Productos de Quincena Pasada a Nueva Quincena -->
+  <div id="reuseModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reuseModalTitle">
+    <div class="modal-backdrop" data-close-modal="reuseModal"></div>
+    <div class="modal-content modal-content-wide">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">REUTILIZAR QUINCENA</p>
+          <h2 id="reuseModalTitle">Pasar productos a nueva quincena</h2>
+          <p id="reuseModalSubtitle" class="modal-subtitle"></p>
+        </div>
+        <button id="closeReuseModalBtn" class="modal-close-btn" type="button" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <div class="reuse-toolbar">
+        <div class="search-wrap">
+          <span>⌕</span>
+          <input id="reuseSearchInput" type="search" placeholder="Filtrar productos de esta quincena...">
+        </div>
+        <div class="reuse-select-btns">
+          <button id="reuseSelectAllBtn" class="button button-outline" type="button">Todos</button>
+          <button id="reuseSelectNoneBtn" class="button button-ghost" type="button">Ninguno</button>
+        </div>
+      </div>
+
+      <div id="reuseItemsList" class="reuse-items-list"></div>
+
+      <label class="checkbox-option">
+        <input id="reuseReplaceCheckbox" type="checkbox">
+        <span>Vaciar mi lista actual antes de pasar estos productos (empezar quincena desde este listado)</span>
+      </label>
+
+      <div class="modal-actions reuse-footer">
+        <span id="reuseSelectedSummary" class="reuse-summary">0 producto(s) seleccionado(s)</span>
+        <div class="reuse-footer-btns">
+          <button type="button" id="cancelReuseModalBtn" class="button button-ghost">Cancelar</button>
+          <button type="button" id="confirmReuseBtn" class="button button-primary">🔄 Pasar a mi lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="script.js?v=4"></script>
+</body>
+</html>
